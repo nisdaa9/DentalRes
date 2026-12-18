@@ -30,6 +30,25 @@ public static class EnvironmentConfig
             GetRequired("JWT_AUDIENCE"),
             GetRequiredInt("JWT_EXPIRATION_MINUTES"));
 
+    public static CorsSettings ReadCors()
+    {
+        const string name = "CORS_ALLOWED_ORIGINS";
+        var origins = GetRequired(name)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToList();
+
+        foreach (var origin in origins)
+        {
+            if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || uri.AbsolutePath != "/" || origin.EndsWith('/'))
+            {
+                throw new InvalidOperationException(
+                    $"Configuration value '{name}' contains '{origin}', which is not an origin like 'http://localhost:5000'.");
+            }
+        }
+
+        return new CorsSettings(origins);
+    }
+
     public static RabbitMqSettings ReadRabbitMq() =>
         new(
             GetRequired("RABBITMQ_HOST"),

@@ -4,6 +4,8 @@ public sealed record DatabaseSettings(string ConnectionString);
 
 public sealed record JwtSettings(string Key, string Issuer, string Audience, int ExpirationMinutes);
 
+public sealed record CorsSettings(IReadOnlyList<string> AllowedOrigins);
+
 public sealed record RabbitMqSettings(string Host, int Port, string Username, string Password);
 
 public sealed record SmtpSettings(

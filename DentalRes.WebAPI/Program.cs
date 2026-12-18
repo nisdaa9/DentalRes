@@ -29,9 +29,10 @@ builder.Services.AddDentalResServices();
 
 builder.Services.AddJwtAuthentication(jwtSettings);
 builder.Services.AddAuthorization();
+builder.Services.AddDentalResCors(EnvironmentConfig.ReadCors());
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services.AddSwaggerWithJwt();
 
 var app = builder.Build();
 
@@ -40,11 +41,11 @@ await app.Services.MigrateDatabaseAsync();
 // Must be first so it catches exceptions from every middleware and controller after it.
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+// Swagger only documents the API; every protected endpoint still requires a valid token.
+app.UseSwagger();
+app.UseSwaggerUI(options => options.DocumentTitle = "DentalRes API");
 
+app.UseCors(CorsExtensions.PolicyName);
 app.UseAuthentication();
 app.UseAuthorization();
 
