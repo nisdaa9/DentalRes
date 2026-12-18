@@ -1,4 +1,5 @@
 using DentalRes.Model.Configuration;
+using DentalRes.Services.Database;
 
 EnvironmentConfig.LoadEnvFile();
 
@@ -10,10 +11,14 @@ builder.Services.AddSingleton(EnvironmentConfig.ReadJwt());
 builder.Services.AddSingleton(EnvironmentConfig.ReadRabbitMq());
 builder.Services.AddSingleton(EnvironmentConfig.ReadPayPal());
 
+builder.Services.AddDentalResDatabase();
+
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+await app.Services.MigrateDatabaseAsync();
 
 if (app.Environment.IsDevelopment())
 {
@@ -24,4 +29,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();
