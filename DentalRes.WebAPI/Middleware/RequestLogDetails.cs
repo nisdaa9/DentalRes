@@ -15,8 +15,8 @@ public sealed record RequestLogDetails(string Method, string Path, string Query,
     private const string Masked = "***";
 
     // Values of these JSON properties are never written to the log.
-    private static readonly string[] SensitiveKeyParts = ["password", "lozinka", "token", "secret"];
-    private static readonly string[] SensitiveExactKeys = ["code", "kod"];
+    private static readonly string[] SensitiveKeyParts = ["password", "token", "secret"];
+    private static readonly string[] SensitiveExactKeys = ["code"];
 
     /// <summary>
     /// Allows the JSON body to be read again after the controller has consumed it.
