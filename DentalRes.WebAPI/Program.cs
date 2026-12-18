@@ -1,5 +1,6 @@
 using DentalRes.Model.Configuration;
 using DentalRes.Services.Database;
+using DentalRes.Services.Mapping;
 using DentalRes.WebAPI.Middleware;
 
 EnvironmentConfig.LoadEnvFile();
@@ -20,6 +21,7 @@ builder.Services.AddSingleton(EnvironmentConfig.ReadRabbitMq());
 builder.Services.AddSingleton(EnvironmentConfig.ReadPayPal());
 
 builder.Services.AddDentalResDatabase();
+builder.Services.AddDentalResMapping();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
