@@ -6,6 +6,13 @@ EnvironmentConfig.LoadEnvFile();
 
 var builder = WebApplication.CreateBuilder(args);
 
+// UTC timestamps make log entries comparable across containers.
+builder.Logging.AddSimpleConsole(options =>
+{
+    options.TimestampFormat = "yyyy-MM-dd HH:mm:ss.fff 'UTC' ";
+    options.UseUtcTimestamp = true;
+});
+
 // Configuration is read once at startup and shared as singletons.
 builder.Services.AddSingleton(EnvironmentConfig.ReadDatabase());
 builder.Services.AddSingleton(EnvironmentConfig.ReadJwt());

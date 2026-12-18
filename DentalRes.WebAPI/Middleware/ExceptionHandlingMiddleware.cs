@@ -17,6 +17,8 @@ public class ExceptionHandlingMiddleware(
 
     public async Task InvokeAsync(HttpContext context)
     {
+        RequestLogDetails.EnableBodyCapture(context.Request);
+
         try
         {
             await next(context);
@@ -37,16 +39,20 @@ public class ExceptionHandlingMiddleware(
             _ => (StatusCodes.Status500InternalServerError, UnexpectedErrorMessage)
         };
 
+        var request = await RequestLogDetails.CaptureAsync(context);
+
         if (statusCode == StatusCodes.Status500InternalServerError)
         {
-            logger.LogError(exception, "Unhandled exception for {Method} {Path} (trace {TraceId}).",
-                context.Request.Method, context.Request.Path, context.TraceIdentifier);
+            logger.LogError(exception,
+                "Unhandled exception (trace {TraceId}). {Method} {Path}{Query} | User: {User} | Body: {Body}",
+                context.TraceIdentifier, request.Method, request.Path, request.Query, request.User, request.Body);
         }
         else
         {
-            logger.LogWarning("{ExceptionType} for {Method} {Path} (trace {TraceId}): {Message}",
-                exception.GetType().Name, context.Request.Method, context.Request.Path,
-                context.TraceIdentifier, exception.Message);
+            logger.LogWarning(
+                "{ExceptionType} (trace {TraceId}): {Message} | {Method} {Path}{Query} | User: {User} | Body: {Body}",
+                exception.GetType().Name, context.TraceIdentifier, exception.Message,
+                request.Method, request.Path, request.Query, request.User, request.Body);
         }
 
         var detail = environment.IsDevelopment() ? exception.ToString() : null;
