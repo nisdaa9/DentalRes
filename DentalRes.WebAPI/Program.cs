@@ -1,5 +1,6 @@
 using DentalRes.Model.Configuration;
 using DentalRes.Services.Database;
+using DentalRes.WebAPI.Middleware;
 
 EnvironmentConfig.LoadEnvFile();
 
@@ -19,6 +20,9 @@ builder.Services.AddOpenApi();
 var app = builder.Build();
 
 await app.Services.MigrateDatabaseAsync();
+
+// Must be first so it catches exceptions from every middleware and controller after it.
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
