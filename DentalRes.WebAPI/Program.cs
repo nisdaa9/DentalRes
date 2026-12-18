@@ -1,6 +1,8 @@
 using DentalRes.Model.Configuration;
+using DentalRes.Services;
 using DentalRes.Services.Database;
 using DentalRes.Services.Mapping;
+using DentalRes.WebAPI.Extensions;
 using DentalRes.WebAPI.Middleware;
 
 EnvironmentConfig.LoadEnvFile();
@@ -15,13 +17,18 @@ builder.Logging.AddSimpleConsole(options =>
 });
 
 // Configuration is read once at startup and shared as singletons.
+var jwtSettings = EnvironmentConfig.ReadJwt();
 builder.Services.AddSingleton(EnvironmentConfig.ReadDatabase());
-builder.Services.AddSingleton(EnvironmentConfig.ReadJwt());
+builder.Services.AddSingleton(jwtSettings);
 builder.Services.AddSingleton(EnvironmentConfig.ReadRabbitMq());
 builder.Services.AddSingleton(EnvironmentConfig.ReadPayPal());
 
 builder.Services.AddDentalResDatabase();
 builder.Services.AddDentalResMapping();
+builder.Services.AddDentalResServices();
+
+builder.Services.AddJwtAuthentication(jwtSettings);
+builder.Services.AddAuthorization();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -38,6 +45,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

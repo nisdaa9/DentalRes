@@ -1,0 +1,21 @@
+using DentalRes.Services.Auth;
+using DentalRes.Services.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DentalRes.Services;
+
+public static class ServiceCollectionExtensions
+{
+    /// <summary>
+    /// Registers the application services. Services that use the DbContext are Scoped,
+    /// so they share the request's DbContext; stateless services are Singletons.
+    /// </summary>
+    public static IServiceCollection AddDentalResServices(this IServiceCollection services)
+    {
+        services.AddSingleton<ITokenService, JwtTokenService>();
+
+        services.AddScoped<IAuthService, AuthService>();
+
+        return services;
+    }
+}
