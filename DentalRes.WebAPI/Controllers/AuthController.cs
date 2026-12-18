@@ -9,7 +9,7 @@ namespace DentalRes.WebAPI.Controllers;
 [ApiController]
 [Route("api/auth")]
 [Authorize]
-public class AuthController(IAuthService authService) : ControllerBase
+public class AuthController(IAuthService authService, ITokenRevocationService tokenRevocationService) : ControllerBase
 {
     [HttpPost("login")]
     [AllowAnonymous]
@@ -20,4 +20,12 @@ public class AuthController(IAuthService authService) : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<AuthResponse>> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken) =>
         Ok(await authService.RegisterAsync(request, cancellationToken));
+
+    /// <summary>Invalidates the token used for this request on the server.</summary>
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(CancellationToken cancellationToken)
+    {
+        await tokenRevocationService.RevokeCurrentTokenAsync(cancellationToken);
+        return NoContent();
+    }
 }

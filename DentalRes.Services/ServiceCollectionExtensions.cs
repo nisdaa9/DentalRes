@@ -12,9 +12,13 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddDentalResServices(this IServiceCollection services)
     {
+        services.AddHttpContextAccessor();
+        services.AddMemoryCache();
+
         services.AddSingleton<ITokenService, JwtTokenService>();
 
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ITokenRevocationService, TokenRevocationService>();
 
         return services;
     }

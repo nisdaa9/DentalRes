@@ -1,6 +1,8 @@
 using DentalRes.Model.Configuration;
 using DentalRes.Services.Auth;
+using DentalRes.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
 namespace DentalRes.WebAPI.Extensions;
@@ -30,6 +32,26 @@ public static class AuthenticationExtensions
                     ValidateLifetime = true,
                     RequireExpirationTime = true,
                     ClockSkew = TimeSpan.FromSeconds(30)
+                };
+
+                // A correctly signed token is still rejected after its user logged out with it.
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        var jti = context.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+                        if (jti is null)
+                        {
+                            context.Fail("Token has no jti claim.");
+                            return;
+                        }
+
+                        var revocation = context.HttpContext.RequestServices.GetRequiredService<ITokenRevocationService>();
+                        if (await revocation.IsRevokedAsync(jti, context.HttpContext.RequestAborted))
+                        {
+                            context.Fail("Token has been revoked.");
+                        }
+                    }
                 };
             });
 
