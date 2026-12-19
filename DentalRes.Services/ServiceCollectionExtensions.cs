@@ -1,5 +1,6 @@
 using DentalRes.Services.Auth;
 using DentalRes.Services.Interfaces;
+using DentalRes.Services.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DentalRes.Services;
@@ -16,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddMemoryCache();
 
         services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddSingleton<IMessagePublisher, RabbitMqPublisher>();
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITokenRevocationService, TokenRevocationService>();
